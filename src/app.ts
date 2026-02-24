@@ -1,8 +1,8 @@
 import express, { Express } from "express";
 
 // import the item routes from the new routes file
-import itemRoutes from "./api/v1/routes/eventRoutes";
-import eventRoutes from "./api/v1/routes/eventRoutes";
+import itemRoutes from "./api/v1/routes/productRoutes";
+import eventRoutes from "./api/v1/routes/productRoutes";
 
 const app: Express = express();
 

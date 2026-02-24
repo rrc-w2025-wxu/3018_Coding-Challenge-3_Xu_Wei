@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { HealthCheckResponse } from "../../../interface_properties";
-import * as itemService from "../services/eventService";
+import * as itemService from "../services/productService";
 
 export const healthCheck = (req: Request, res: Response): void => {
     const healthCheck:HealthCheckResponse = {

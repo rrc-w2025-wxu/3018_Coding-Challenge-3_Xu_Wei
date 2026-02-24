@@ -6,7 +6,7 @@ import {
     popularity,
     createItem,
     deleteEvent
-} from "../controllers/eventController";
+} from "../controllers/productController";
 
 const eventRoutes: Router = express.Router();
 
