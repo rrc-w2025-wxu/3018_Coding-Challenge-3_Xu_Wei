@@ -1,52 +1,76 @@
 import { Request, Response } from "express";
-import { HealthCheckResponse } from "../../../interface_properties";
-import * as itemService from "../services/productService";
+import {
+  healthCheck,
+  listProducts,
+  getProductById,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+} from "../services/productService";
+import { HTTP_STATUS } from "../../../constants/httpConstants";
 
-export const healthCheck = (req: Request, res: Response): void => {
-    const healthCheck:HealthCheckResponse = {
-        status: "OK",
-        uptime: process.uptime(),
-        timestamp: new Date().toISOString(),
-        version: "1.0.0",
-    };
-    res.send(healthCheck);
+// ----------------------
+// GET /api/v1/health
+// ----------------------
+export const healthController = async (req: Request, res: Response) => {
+  const result = await healthCheck();
+  res.status(HTTP_STATUS.OK).json(result);
 };
 
-export const eventsCount = (req: Request, res: Response): void => {
-    const countData = itemService.eventsCount();
-    res.status(200).json({ message: "Number of events", data: countData });
+// ----------------------
+// GET /api/v1/products
+// ----------------------
+export const listProductsController = async (req: Request, res: Response) => {
+  const products = await listProducts();
+  res.status(HTTP_STATUS.OK).json(products);
 };
 
-export const singleEvent = (req: Request, res: Response): void => {
-    const eventId  = Number(req.params.id);
-    const event = itemService.singleEvent(eventId);
-    if (!itemService.singleEvent(eventId)){
-        res.status(401).json({ message: "Event does not found." });
-    }
-    res.status(200).json({ message: "Event selected", data: event });
+// ----------------------
+// GET /api/v1/products/:id
+// ----------------------
+export const getProductByIdController = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const product = await getProductById(id);
+  if (!product) {
+    return res.status(HTTP_STATUS.NOT_FOUND).json({ error: "Product not found" });
+  }
+  res.status(HTTP_STATUS.OK).json(product);
 };
 
-export const popularity = (req: Request, res: Response): void => {
-    const eventId  = Number(req.params.id);
-    const event = itemService.popularity(eventId);
-    res.status(200).json({ message: "Item selected with popularity:", data:event });
+// ----------------------
+// POST /api/v1/products
+// ----------------------
+export const createProductController = async (req: Request, res: Response) => {
+  const data = req.body;
+  const newProduct = await createProduct(data);
+  res.status(HTTP_STATUS.CREATED).json(newProduct);
 };
 
-export const createItem = (req: Request, res: Response): void => {
-    const { name, date, capacity } = req.body;
-    const newItem: EventCreateInput = createItem(
-    name,
-    date,               
-    capacity  
-  );
-    res.status(201).json({ message: "Item created", data: newItem });
+// ----------------------
+// PUT /api/v1/products/:id
+// ----------------------
+export const updateProductController = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const data = req.body;
+
+  try {
+    const updatedProduct = await updateProduct(id, data);
+    res.status(HTTP_STATUS.OK).json(updatedProduct);
+  } catch (err) {
+    res.status(HTTP_STATUS.BAD_REQUEST).json({ error: "Failed to update product" });
+  }
 };
 
+// ----------------------
+// DELETE /api/v1/products/:id
+// ----------------------
+export const deleteProductController = async (req: Request, res: Response) => {
+  const { id } = req.params;
 
-
-export const deleteEvent = (req: Request, res: Response): void => {
-    const eventId  = Number(req.params.id);
-    itemService.deleteEvent(eventId);
-    res.status(200).json({ message: "Item deleted" });
+  try {
+    await deleteProduct(id);
+    res.status(HTTP_STATUS.NO_CONTENT).send();
+  } catch (err) {
+    res.status(HTTP_STATUS.NOT_FOUND).json({ error: "Product not found" });
+  }
 };
-

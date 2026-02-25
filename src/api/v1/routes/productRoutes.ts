@@ -1,21 +1,64 @@
 import express, { Router } from "express";
-import {
-    healthCheck,
-    eventsCount,
-    singleEvent,
-    popularity,
-    createItem,
-    deleteEvent
-} from "../controllers/productController";
+import { validateRequest } from "../middleware/validateRequest";
+import * as productController from "../controllers/productController";
+import { productSchemas } from "../validation/productValidation";
 
-const eventRoutes: Router = express.Router();
+const router: Router = express.Router();
 
-eventRoutes.get("/health", healthCheck);
-eventRoutes.get("/events", eventsCount);
-eventRoutes.get("/events/:id", singleEvent);
-eventRoutes.get("/events/:id/popularity", popularity);
-eventRoutes.post("/events", createItem);
-//eventRoutes.put("/events/:id", updateItem);
-eventRoutes.delete("/events/:id", deleteEvent);
+// ----------------------
+// Health check
+// GET /api/v1/health
+// ----------------------
+router.get("/health", productController.healthController);
 
-export default eventRoutes;
+// ----------------------
+// List all products
+// GET /api/v1/products
+// ----------------------
+router.get(
+  "/products",
+  validateRequest(productSchemas.list), // list 可以不传 schema 也行
+  productController.listProductsController
+);
+
+// ----------------------
+// Get single product
+// GET /api/v1/products/:id
+// ----------------------
+router.get(
+  "/products/:id",
+  validateRequest(productSchemas.getId),
+  productController.getProductByIdController
+);
+
+// ----------------------
+// Create new product
+// POST /api/v1/products
+// ----------------------
+router.post(
+  "/products",
+  validateRequest(productSchemas.create),
+  productController.createProductController
+);
+
+// ----------------------
+// Update existing product
+// PUT /api/v1/products/:id
+// ----------------------
+router.put(
+  "/products/:id",
+  validateRequest(productSchemas.update),
+  productController.updateProductController
+);
+
+// ----------------------
+// Delete product
+// DELETE /api/v1/products/:id
+// ----------------------
+router.delete(
+  "/products/:id",
+  validateRequest(productSchemas.delete),
+  productController.deleteProductController
+);
+
+export default router;
